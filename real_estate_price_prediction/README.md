@@ -236,7 +236,7 @@ python -m ml.train                   # появится artifacts/price_model.jo
 1. Backend сохраняет событие в таблицу `prediction_events` и вызывает `pg_notify('prediction_events', payload)`.
 2. При `COMMIT` PostgreSQL рассылает уведомление всем активным `LISTEN`-подписчикам.
 3. `listener/worker.py` работает в режиме `autocommit`, подписывается на канал и печатает события (с переподключением при обрыве).
-4. `LISTEN/NOTIFY` — сигнал, а не надёжная очередь. Полные данные хранятся в таблице.
+4. `LISTEN/NOTIFY` - сигнал, а не надёжная очередь. Полные данные хранятся в таблице.
 
 ---
 
