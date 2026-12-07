@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: realestate
+      POSTGRES_USER: realestate
+      POSTGRES_PASSWORD: realestate
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U realestate -d realestate"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  migrate:
+    image: flyway/flyway:10
+    command: -url=jdbc:postgresql://db:5432/realestate -user=realestate -password=realestate -connectRetries=60 migrate
+    volumes:
+      - ./db/migration:/flyway/sql
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    build: .
+    command: uvicorn backend.main:app --host 0.0.0.0 --port 8000
+    env_file: .env
+    ports: ["8000:8000"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+  listener:
+    build: .
+    command: python -m listener.worker
+    env_file: .env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
