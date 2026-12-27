@@ -1,0 +1,108 @@
+{
+  "roles": {
+    "head": {
+      "title": "Руководитель отдела",
+      "actions": ["view"]
+    },
+    "executor": {
+      "title": "Исполнитель",
+      "actions": ["view", "change_status"]
+    },
+    "reviewer": {
+      "title": "Проверяющий",
+      "actions": ["view", "confirm"]
+    }
+  },
+  "work_types": {
+    "appraisal": "Оценка объекта",
+    "listing_check": "Проверка объявления",
+    "geo_audit": "Гео-аудит территории"
+  },
+  "districts": {
+    "central": "Центральный",
+    "leninsky": "Ленинский",
+    "industrial": "Промышленный"
+  },
+  "statuses": {
+    "created": "Создана",
+    "in_progress": "В работе",
+    "done": "Выполнена",
+    "confirmed": "Подтверждена"
+  },
+  "employees": {
+    "elena": {
+      "name": "Елена Смирнова",
+      "role": "head",
+      "work_type": "appraisal",
+      "district": null
+    },
+    "pavel": {
+      "name": "Павел Кузнецов",
+      "role": "executor",
+      "work_type": "appraisal",
+      "district": "central"
+    },
+    "maria": {
+      "name": "Мария Иванова",
+      "role": "executor",
+      "work_type": "listing_check",
+      "district": "leninsky"
+    },
+    "igor": {
+      "name": "Игорь Орлов",
+      "role": "reviewer",
+      "work_type": null,
+      "district": "central"
+    },
+    "olga": {
+      "name": "Ольга Белова",
+      "role": "reviewer",
+      "work_type": null,
+      "district": "industrial"
+    },
+    "sergey": {
+      "name": "Сергей Новиков",
+      "role": "head",
+      "work_type": "listing_check",
+      "district": null
+    }
+  },
+  "requests": {
+    "R-101": {
+      "title": "Оценка 2-к. кв. ул. Советская",
+      "work_type": "appraisal",
+      "district": "central",
+      "status": "created"
+    },
+    "R-102": {
+      "title": "Оценка новостройки пр. Победы",
+      "work_type": "appraisal",
+      "district": "leninsky",
+      "status": "in_progress"
+    },
+    "R-201": {
+      "title": "Проверка объявления Домклик",
+      "work_type": "listing_check",
+      "district": "leninsky",
+      "status": "done"
+    },
+    "R-202": {
+      "title": "Проверка объявления Avito",
+      "work_type": "listing_check",
+      "district": "industrial",
+      "status": "done"
+    },
+    "R-301": {
+      "title": "Гео-аудит микрорайона Степной",
+      "work_type": "geo_audit",
+      "district": "industrial",
+      "status": "confirmed"
+    },
+    "R-302": {
+      "title": "Оценка комнаты в центре",
+      "work_type": "appraisal",
+      "district": "central",
+      "status": "done"
+    }
+  }
+}

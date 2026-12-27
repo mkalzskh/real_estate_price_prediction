@@ -1,36 +1,80 @@
+x-python: &python
+  build: .
+  environment:
+    VAULT_ADDR: http://vault:8200
+    VAULT_TOKEN_FILE: /tokens/reader
+    VAULT_SECRET_PATH: secret/data/realestate/db
+  volumes:
+    - tokens:/tokens:ro
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+    vault-init:
+      condition: service_completed_successfully
+
 services:
   db:
     image: postgis/postgis:16-3.4
     environment:
       POSTGRES_DB: realestate
       POSTGRES_USER: realestate
-      POSTGRES_PASSWORD: realestate
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-realestate}
     ports: ["5432:5432"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U realestate -d realestate"]
       interval: 5s
       timeout: 5s
       retries: 20
+
   migrate:
     image: flyway/flyway:10
-    command: -url=jdbc:postgresql://db:5432/realestate -user=realestate -password=realestate -connectRetries=60 migrate
+    command: >
+      -url=jdbc:postgresql://db:5432/realestate
+      -user=realestate
+      -password=${DB_PASSWORD:-realestate}
+      -connectRetries=60
+      migrate
     volumes:
       - ./db/migration:/flyway/sql
     depends_on:
       db:
         condition: service_healthy
+
+  vault:
+    image: hashicorp/vault:1.17
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: ${VAULT_DEV_TOKEN:-dev-root-token}
+      VAULT_ADDR: http://127.0.0.1:8200
+    cap_add: [IPC_LOCK]
+    healthcheck:
+      test: ["CMD", "vault", "status"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  vault-init:
+    image: hashicorp/vault:1.17
+    user: "0"
+    entrypoint: ["/bin/sh", "/init.sh"]
+    environment:
+      VAULT_ADDR: http://vault:8200
+      VAULT_TOKEN: ${VAULT_DEV_TOKEN:-dev-root-token}
+      DB_PASSWORD: ${DB_PASSWORD:-realestate}
+    volumes:
+      - ./vault/init.sh:/init.sh:ro
+      - tokens:/tokens
+    depends_on:
+      vault:
+        condition: service_healthy
+
   api:
-    build: .
+    <<: *python
     command: uvicorn backend.main:app --host 0.0.0.0 --port 8000
-    env_file: .env
     ports: ["8000:8000"]
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
+
   listener:
-    build: .
+    <<: *python
     command: python -m listener.worker
-    env_file: .env
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
+
+volumes:
+  tokens:
